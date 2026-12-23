@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import CategoryCard from '../../components/CategoryCard.astro'
+import Breadcrumbs from '../../components/Breadcrumbs.astro'
+import {getCategories} from '../../lib/sanity'
+import {SITE_URL} from '../../lib/format'
+
+const categories = await getCategories()
+const totalProducts = categories.reduce((sum, category) => sum + (category.productCount ?? 0), 0)
+const site = Astro.site ?? new URL(SITE_URL)
+const homeUrl = new URL('/', site).href
+const categoriesUrl = new URL('/categorias/', site).href
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {'@type': 'ListItem', position: 1, name: 'Inicio', item: homeUrl},
+      {'@type': 'ListItem', position: 2, name: 'Rubros', item: categoriesUrl},
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Rubros de ferretería — La Tuerca',
+    url: categoriesUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: categories.map((category, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: category.title,
+        url: new URL(`/categorias/${category.slug}/`, site).href,
+      })),
+    },
+  },
+]
+---
+
+<BaseLayout
+  title="Rubros y categorías de ferretería | La Tuerca"
+  description={`Explora los ${categories.length} rubros de La Tuerca: ${categories.map((c) => c.title.toLowerCase()).join(', ')}. ${totalProducts} productos con precios en pesos chilenos.`}
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={[{label: 'Inicio', href: '/'}, {label: 'Rubros'}]} />
+      <h1 class="page-hero-title">Todo lo que necesitas, ordenado por oficio.</h1>
+      <p class="page-hero-lead">
+        {categories.length} rubros y {totalProducts} productos para que encuentres rápido lo que buscas,
+        desde un tornillo suelto hasta los materiales de una obra completa.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="category-grid">
+        {categories.map((category) => <CategoryCard category={category} />)}
+      </div>
+      <div class="all-cta">
+        <p>¿Prefieres buscar por nombre, marca o SKU?</p>
+        <a class="btn btn-primary" href="/catalogo/">Ir al catálogo completo</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .all-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-top: 2rem;
+    padding: 1.25rem 1.4rem;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .all-cta p {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+</style>

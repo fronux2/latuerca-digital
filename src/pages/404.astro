@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Icon from '../components/Icon.astro'
+import {getSiteSettings} from '../lib/sanity'
+import {whatsappHref} from '../lib/format'
+
+const settings = await getSiteSettings()
+const waHref = whatsappHref(
+  settings.whatsapp,
+  'Hola La Tuerca, necesito ayuda para encontrar un producto.',
+)
+---
+
+<BaseLayout
+  title="Página no encontrada | La Tuerca"
+  description="No encontramos la página que buscas. Explora el catálogo de 200 productos de La Tuerca o escríbenos por WhatsApp."
+  noindex
+>
+  <section class="notfound">
+    <div class="container notfound-inner">
+      <p class="notfound-code" aria-hidden="true">404</p>
+      <h1>Esta pieza no está en el catálogo.</h1>
+      <p class="notfound-lead">
+        La página que buscas no existe o cambió de dirección. Puedes volver al inicio, revisar los
+        200 productos del catálogo o escribirnos y te ayudamos a encontrarlo.
+      </p>
+      <div class="notfound-actions">
+        <a class="btn btn-primary btn-lg" href="/catalogo/">
+          Ver catálogo completo
+          <Icon name="arrow-right" size={18} />
+        </a>
+        <a class="btn btn-outline btn-lg" href="/">Ir al inicio</a>
+        <a
+          class="btn btn-outline btn-lg"
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="whatsapp" size={18} />
+          WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+  }
+
+  .notfound-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .notfound-code {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(5.5rem, 15vw, 11rem);
+    font-weight: 800;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+  }
+
+  .notfound h1 {
+    margin-top: 1.2rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .notfound-lead {
+    max-width: 52ch;
+    margin-top: 1rem;
+    color: var(--ink-2);
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+
+  .notfound-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.7rem;
+    margin-top: 1.8rem;
+  }
+</style>

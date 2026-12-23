@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Breadcrumbs from '../../components/Breadcrumbs.astro'
+import CatalogExplorer from '../../components/CatalogExplorer.astro'
+import {getCategories, getProducts, getSiteSettings} from '../../lib/sanity'
+import {SITE_URL} from '../../lib/format'
+
+const [settings, categories, products] = await Promise.all([
+  getSiteSettings(),
+  getCategories(),
+  getProducts(),
+])
+
+const totalBrands = new Set(products.map((product) => product.brand.slug)).size
+const site = Astro.site ?? new URL(SITE_URL)
+const catalogUrl = new URL('/catalogo/', site).href
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Catálogo completo — La Tuerca',
+  description: `Catálogo de ${products.length} productos de ferretería: herramientas, tornillería, plomería, electricidad, pinturas, jardín y seguridad.`,
+  url: catalogUrl,
+  isPartOf: {'@type': 'WebSite', name: 'La Tuerca', url: site.href},
+}
+---
+
+<BaseLayout
+  title={`Catálogo completo · ${products.length} productos | La Tuerca`}
+  description={`Explora los ${products.length} productos de La Tuerca: herramientas manuales y eléctricas, tornillería, plomería, electricidad, pinturas, construcción, jardín, seguridad y aseo. Precios en pesos chilenos.`}
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={[{label: 'Inicio', href: '/'}, {label: 'Catálogo completo'}]} />
+      <h1 class="page-hero-title">Encuentra la pieza exacta para tu proyecto.</h1>
+      <p class="page-hero-lead">
+        {products.length} productos de ferretería organizados en {categories.length} rubros y {totalBrands} marcas.
+        Busca por nombre, marca o SKU, filtra por rubro o revisa solo las ofertas activas.
+      </p>
+      <ul class="catalog-facts">
+        <li><strong>{products.length}</strong> productos</li>
+        <li><strong>{categories.length}</strong> rubros</li>
+        <li><strong>{totalBrands}</strong> marcas</li>
+        <li>Precios en <strong>CLP</strong></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <CatalogExplorer products={products} categories={categories} whatsapp={settings.whatsapp} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .catalog-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: 1.35rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+
+  .catalog-facts strong {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PUBLIC_SANITY_PROJECT_ID = "oytp6ftd"
+  PUBLIC_SANITY_DATASET = "production"

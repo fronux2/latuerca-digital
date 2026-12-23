@@ -1,0 +1,198 @@
+---
+import type {SiteSettings} from '../lib/types'
+import {whatsappHref} from '../lib/format'
+import Icon from './Icon.astro'
+import Logo from './Logo.astro'
+
+interface Props {
+  settings: SiteSettings
+}
+
+const {settings} = Astro.props
+const year = new Date().getFullYear()
+const telHref = `tel:${settings.phone.replace(/[^\d+]/g, '')}`
+const waHref = whatsappHref(settings.whatsapp, 'Hola La Tuerca, necesito ayuda con mi compra.')
+---
+
+<footer class="site-footer on-dark">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <Logo tone="light" />
+      <p class="footer-tagline">{settings.tagline}</p>
+      <a class="footer-wa" href={waHref} target="_blank" rel="noopener noreferrer">
+        <Icon name="whatsapp" size={18} />
+        Escribir por WhatsApp
+      </a>
+    </div>
+
+    <div class="footer-col">
+      <h2>Catálogo</h2>
+      <ul>
+        <li><a href="/catalogo/">Todos los productos</a></li>
+        <li><a href="/catalogo/?oferta=1">Ofertas de la semana</a></li>
+        <li><a href="/categorias/">Rubros</a></li>
+        <li><a href="/#como-comprar">Cómo comprar</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2>Contacto</h2>
+      <ul>
+        <li>
+          <a href={telHref}><Icon name="phone" size={15} /> {settings.phone}</a>
+        </li>
+        <li>
+          <a href={`mailto:${settings.email}`}><Icon name="mail" size={15} /> {settings.email}</a>
+        </li>
+        <li>
+          <a href={waHref} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={15} /> WhatsApp
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2>Visítanos</h2>
+      <address>
+        <p class="footer-address"><Icon name="map-pin" size={16} /> {settings.address}</p>
+        <p class="footer-hours"><Icon name="clock" size={16} /> {settings.hours}</p>
+      </address>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {year} {settings.storeName} · Ferretería general en Maipú, Santiago.</p>
+    <p>Precios en pesos chilenos (CLP).</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    color: #f6f1e8;
+    padding-top: clamp(2.8rem, 5vw, 4rem);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 0.9fr 1fr 1.25fr;
+    gap: 2rem 2.5rem;
+    padding-bottom: clamp(2.2rem, 4vw, 3.2rem);
+  }
+
+  .footer-brand {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .footer-tagline {
+    max-width: 30ch;
+    color: rgba(246, 241, 232, 0.74);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .footer-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.95rem;
+    border: 1.5px solid var(--sun);
+    border-radius: 10px;
+    color: var(--sun);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .footer-wa:hover {
+    background: var(--sun);
+    color: var(--ink);
+  }
+
+  .footer-col h2 {
+    margin-bottom: 0.95rem;
+    color: #fffdf8;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .footer-col ul {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .footer-col li,
+  .footer-col address p {
+    color: rgba(246, 241, 232, 0.74);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .footer-col a {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    transition: color 0.18s ease;
+  }
+
+  .footer-col a:hover {
+    color: var(--sun);
+  }
+
+  .footer-col a :global(svg),
+  .footer-address :global(svg),
+  .footer-hours :global(svg) {
+    flex-shrink: 0;
+    margin-top: 0.18rem;
+  }
+
+  .footer-address,
+  .footer-hours {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .footer-address {
+    color: #f6f1e8;
+    font-style: normal;
+  }
+
+  .footer-hours {
+    margin-top: 0.55rem;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block: 1.15rem;
+    border-top: 1px solid rgba(246, 241, 232, 0.16);
+    color: rgba(246, 241, 232, 0.58);
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 960px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 580px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+  }
+</style>

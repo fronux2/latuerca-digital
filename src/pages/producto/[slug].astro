@@ -1,0 +1,749 @@
+---
+import {PortableText} from 'astro-portabletext'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Breadcrumbs from '../../components/Breadcrumbs.astro'
+import ProductCard from '../../components/ProductCard.astro'
+import Icon from '../../components/Icon.astro'
+import {getProduct, getProductSlugs, getSiteSettings, productImageSrc} from '../../lib/sanity'
+import {
+  availabilityInfo,
+  discountPercent,
+  formatCLP,
+  formatUnit,
+  productWhatsappMessage,
+} from '../../lib/format'
+import {categoryMeta} from '../../lib/categories'
+
+export async function getStaticPaths() {
+  const slugs = await getProductSlugs()
+  return slugs
+    .filter((entry) => Boolean(entry.slug))
+    .map((entry) => ({params: {slug: entry.slug}}))
+}
+
+const {slug} = Astro.params
+if (!slug) throw new Error('Falta el slug del producto.')
+
+const [product, settings] = await Promise.all([getProduct(slug), getSiteSettings()])
+
+if (!product) {
+  return new Response(null, {status: 404})
+}
+
+const meta = categoryMeta(product.category.slug)
+const discount = discountPercent(product.price, product.previousPrice)
+const savings =
+  product.previousPrice && product.previousPrice > product.price
+    ? product.previousPrice - product.price
+    : null
+const availability = availabilityInfo(product.availability)
+const availabilityNote =
+  product.availability === 'en_stock'
+    ? 'Disponible para retiro en tienda o despacho en la Región Metropolitana.'
+    : product.availability === 'bajo_pedido'
+      ? 'Producto bajo pedido. Confirma el plazo de llegada por WhatsApp o teléfono.'
+      : 'Sin stock por ahora. Consúltanos por reposición.'
+
+const unitLong =
+  product.unit === 'unidad'
+    ? 'Unidad'
+    : product.unit.charAt(0).toUpperCase() + product.unit.slice(1)
+
+const site = Astro.site ?? new URL('https://latuerca.cl')
+const pageUrl = new URL(`/producto/${product.slug}/`, site).href
+const imagePath = productImageSrc(product, 1200, 900)
+const imageAbs = imagePath.startsWith('http') ? imagePath : new URL(imagePath, site).href
+const imageAlt = product.mainImage?.alt || `${product.name} de ${product.brand.title}`
+const waHref = productWhatsappMessage(product, settings.whatsapp)
+const telHref = `tel:${settings.phone.replace(/[^\d+]/g, '')}`
+const categoryUrl = `/categorias/${product.category.slug}/`
+
+const productJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.name,
+  sku: product.sku,
+  description: product.shortDescription,
+  category: product.category.title,
+  image: [imageAbs],
+  brand: {'@type': 'Brand', name: product.brand.title},
+  offers: {
+    '@type': 'Offer',
+    url: pageUrl,
+    priceCurrency: 'CLP',
+    price: product.price,
+    availability:
+      product.availability === 'en_stock'
+        ? 'https://schema.org/InStock'
+        : product.availability === 'bajo_pedido'
+          ? 'https://schema.org/PreOrder'
+          : 'https://schema.org/OutOfStock',
+    itemCondition: 'https://schema.org/NewCondition',
+    seller: {'@type': 'HardwareStore', name: settings.storeName},
+  },
+}
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {'@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/', site).href},
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Catálogo',
+      item: new URL('/catalogo/', site).href,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: product.category.title,
+      item: new URL(categoryUrl, site).href,
+    },
+    {'@type': 'ListItem', position: 4, name: product.name, item: pageUrl},
+  ],
+}
+
+const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.price)} ${formatUnit(product.unit)}. Disponible en La Tuerca, Maipú.`
+---
+
+<BaseLayout
+  title={`${product.name} · ${product.brand.title} | La Tuerca`}
+  description={descriptionText}
+  type="product"
+  jsonLd={[productJsonLd, breadcrumbJsonLd]}
+>
+  <section class="product-hero" style={`--cat:${meta.color}`}>
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          {label: 'Inicio', href: '/'},
+          {label: 'Catálogo', href: '/catalogo/'},
+          {label: product.category.title, href: categoryUrl},
+          {label: product.name},
+        ]}
+      />
+
+      <div class="product-hero-grid">
+        <div class="product-media">
+          <div class="media-frame">
+            <img
+              src={productImageSrc(product, 1000, 750)}
+              alt={imageAlt}
+              width="800"
+              height="600"
+              loading="eager"
+              fetchpriority="high"
+            />
+            <div class="media-badges">
+              {discount && <span class="badge badge-sale">Oferta −{discount}%</span>}
+              {product.featured && <span class="badge badge-featured">Destacado</span>}
+            </div>
+          </div>
+          <p class="media-caption">
+            <span class="media-dot" aria-hidden="true"></span>
+            {product.category.title} · {product.brand.title}
+          </p>
+        </div>
+
+        <div class="product-info">
+          <a class="product-category" href={categoryUrl}>
+            <span class="category-dot" aria-hidden="true"></span>
+            {product.category.title}
+            <Icon name="arrow-up-right" size={15} />
+          </a>
+
+          <h1 class="product-title">{product.name}</h1>
+          <p class="product-short">{product.shortDescription}</p>
+
+          <ul class="product-meta" aria-label="Datos del producto">
+            <li>
+              <span class="meta-label">SKU</span>
+              <span class="meta-value meta-value--mono">{product.sku}</span>
+            </li>
+            <li>
+              <span class="meta-label">Marca</span>
+              <span class="meta-value">{product.brand.title}</span>
+            </li>
+          </ul>
+
+          <div class="price-box">
+            <div class="price-main">
+              <div class="price-figures">
+                {discount && product.previousPrice && (
+                  <s class="price-prev" aria-label={`Precio anterior ${formatCLP(product.previousPrice)}`}>
+                    {formatCLP(product.previousPrice)}
+                  </s>
+                )}
+                <span class="price-now">{formatCLP(product.price)}</span>
+                <span class="price-unit">{formatUnit(product.unit)}</span>
+              </div>
+              {discount && savings && (
+                <span class="price-saving">
+                  Ahorras {formatCLP(savings)} ({discount}%)
+                </span>
+              )}
+            </div>
+
+            <div class="price-availability">
+              <span class="status-chip" data-tone={availability.tone}>{availability.label}</span>
+              <p>{availabilityNote}</p>
+            </div>
+          </div>
+
+          <div class="product-actions">
+            <a
+              class="btn btn-accent btn-lg product-wa"
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="whatsapp" size={20} />
+              Consultar por WhatsApp
+            </a>
+            <a class="btn btn-outline btn-lg" href={telHref}>
+              <Icon name="phone" size={18} />
+              {settings.phone}
+            </a>
+          </div>
+          <p class="actions-note">
+            <Icon name="check" size={15} strokeWidth={2.2} />
+            Menciona el SKU <strong>{product.sku}</strong> para que te atendamos más rápido.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="perks-band" aria-label="Beneficios de compra">
+    <div class="container perks-grid">
+      <div class="perk">
+        <span class="perk-icon"><Icon name="store" size={21} /></span>
+        <div>
+          <h2>Retiro en tienda</h2>
+          <p>En 2 horas hábiles en Av. Los Pajaritos 1234, Maipú.</p>
+        </div>
+      </div>
+      <div class="perk">
+        <span class="perk-icon"><Icon name="truck" size={21} /></span>
+        <div>
+          <h2>Despacho en RM</h2>
+          <p>Envío gratis en la Región Metropolitana sobre $49.990.</p>
+        </div>
+      </div>
+      <div class="perk">
+        <span class="perk-icon"><Icon name="shield" size={21} /></span>
+        <div>
+          <h2>Compra asesorada</h2>
+          <p>Te ayudamos a confirmar medidas, stock y alternativas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container detail-grid">
+      <div class="product-description">
+        <h2>Descripción del producto</h2>
+        {
+          product.description?.length ? (
+            <div class="prose">
+              <PortableText value={product.description} />
+            </div>
+          ) : (
+            <p class="prose">{product.shortDescription}</p>
+          )
+        }
+      </div>
+
+      <aside class="spec-card" aria-labelledby="spec-title">
+        <h2 id="spec-title">Ficha técnica</h2>
+        <dl class="spec-list">
+          <div>
+            <dt>Código SKU</dt>
+            <dd class="spec-mono">{product.sku}</dd>
+          </div>
+          <div>
+            <dt>Marca</dt>
+            <dd>{product.brand.title}</dd>
+          </div>
+          <div>
+            <dt>Rubro</dt>
+            <dd><a href={categoryUrl}>{product.category.title}</a></dd>
+          </div>
+          <div>
+            <dt>Unidad de venta</dt>
+            <dd>{unitLong}</dd>
+          </div>
+          <div>
+            <dt>Disponibilidad</dt>
+            <dd>{availability.label}</dd>
+          </div>
+          <div>
+            <dt>Precio</dt>
+            <dd class="spec-mono">{formatCLP(product.price)} {formatUnit(product.unit)}</dd>
+          </div>
+        </dl>
+        <a class="btn btn-primary spec-cta" href={waHref} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={18} />
+          Consultar disponibilidad
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  {
+    product.related && product.related.length > 0 && (
+      <section class="section-tight band-soft band-bordered" aria-labelledby="related-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 id="related-title">Del mismo rubro</h2>
+              <p>Otras alternativas que puedes encontrar en {product.category.title}.</p>
+            </div>
+            <a class="link-arrow" href={categoryUrl}>
+              Ver todo el rubro
+              <Icon name="arrow-right" size={17} />
+            </a>
+          </div>
+          <div class="product-grid">
+            {product.related.slice(0, 4).map((item) => <ProductCard product={item} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .product-hero {
+    padding-block: clamp(1.25rem, 3vw, 2rem) clamp(2.25rem, 4.5vw, 3.5rem);
+    background:
+      radial-gradient(circle at 6% 20%, color-mix(in srgb, var(--cat) 10%, transparent), transparent 32%),
+      var(--paper);
+  }
+
+  .product-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .product-media {
+    position: sticky;
+    top: 1.5rem;
+  }
+
+  .media-frame {
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-lg);
+    background: var(--paper-2);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .media-frame img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .media-badges {
+    position: absolute;
+    top: 0.9rem;
+    left: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .media-caption {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.8rem;
+    padding-inline: 0.25rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  .media-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 1px;
+    background: var(--cat);
+    transform: rotate(45deg);
+  }
+
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .product-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.7rem;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.2;
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .product-category:hover {
+    border-color: var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .category-dot {
+    width: 0.52rem;
+    height: 0.52rem;
+    border-radius: 1px;
+    background: var(--cat);
+    transform: rotate(45deg);
+  }
+
+  .product-title {
+    margin-top: 0.9rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .product-short {
+    max-width: 56ch;
+    margin-top: 0.85rem;
+    color: var(--ink-2);
+    font-size: 1.02rem;
+    line-height: 1.62;
+  }
+
+  .product-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin-top: 1.1rem;
+  }
+
+  .product-meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.38rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 0.8rem;
+    line-height: 1.2;
+  }
+
+  .meta-label {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .meta-value {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .meta-value--mono {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+  }
+
+  .price-box {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 1.15rem 1.2rem;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .price-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .price-figures {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.55rem;
+  }
+
+  .price-prev {
+    color: var(--muted);
+    font-size: 0.98rem;
+    font-weight: 500;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .price-now {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 3.6vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price-unit {
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+
+  .price-saving {
+    padding: 0.3rem 0.55rem;
+    border-radius: 6px;
+    background: var(--stock-bg);
+    color: var(--stock);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .price-availability {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .price-availability p {
+    flex: 1 1 14rem;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  .product-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    width: 100%;
+    margin-top: 1.15rem;
+  }
+
+  .product-wa {
+    flex: 1 1 15rem;
+  }
+
+  .product-actions .btn {
+    flex: 1 1 13rem;
+  }
+
+  .actions-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .actions-note :global(svg) {
+    flex-shrink: 0;
+    color: var(--stock);
+  }
+
+  .actions-note strong {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .perks-band {
+    border-block: 1.5px solid var(--ink);
+    background: var(--paper-2);
+    padding-block: 1.2rem;
+  }
+
+  .perks-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 2rem;
+  }
+
+  .perk {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 0.8rem;
+  }
+
+  .perk-icon {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--sun);
+  }
+
+  .perk h2 {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .perk p {
+    margin-top: 0.2rem;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .product-description h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .product-description .prose {
+    margin-top: 1.25rem;
+  }
+
+  .spec-card {
+    padding: 1.25rem;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .spec-card h2 {
+    padding-bottom: 0.85rem;
+    border-bottom: 1.5px solid var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.24rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .spec-list {
+    margin-top: 0.35rem;
+  }
+
+  .spec-list > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.68rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .spec-list dt {
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .spec-list dd {
+    color: var(--ink);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: right;
+  }
+
+  .spec-list dd a {
+    border-bottom: 1.5px solid var(--brand);
+    color: var(--brand-dark);
+    transition: color 0.18s ease;
+  }
+
+  .spec-list dd a:hover {
+    color: var(--ink);
+  }
+
+  .spec-mono {
+    font-family: var(--font-mono);
+    font-size: 0.82rem !important;
+    font-weight: 500;
+  }
+
+  .spec-cta {
+    width: 100%;
+    margin-top: 1.1rem;
+  }
+
+  .band-soft {
+    background: var(--paper-2);
+  }
+
+  .band-bordered {
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 900px) {
+    .product-hero-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .product-media {
+      position: static;
+      max-width: 38rem;
+    }
+
+    .detail-grid {
+      grid-template-columns: 1fr;
+      gap: 2.2rem;
+    }
+
+    .spec-card {
+      max-width: 34rem;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .perks-grid {
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+  }
+</style>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Grifo de jardín 1/2&quot; — Fanaloza">
+  <defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="2.2" fill="#0F766E" opacity=".18"/>
+    </pattern>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0 H0 V60" fill="none" stroke="#181B19" stroke-opacity=".05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="#F0F2EE"/>
+  <rect width="800" height="600" fill="url(#grid)"/>
+  <rect x="0" y="0" width="330" height="600" fill="url(#dots)"/>
+  <path d="M-40 548 L840 368" stroke="#0F766E" stroke-opacity=".1" stroke-width="52"/>
+  <rect x="372" y="64" width="372" height="472" rx="52" fill="#0F766E"/>
+  <circle cx="558" cy="300" r="168" fill="#fff" opacity=".08"/>
+  <circle cx="558" cy="300" r="168" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="4 10"/>
+  <g transform="translate(438 180) scale(2)">
+    <path d="M26 98 V56 C26 34 42 20 62 20 H76 V38 H62 C52 38 44 46 44 56 V98 Z" fill="#fff"/>
+    <rect x="68" y="16" width="38" height="16" rx="8" fill="#fff"/>
+    <rect x="86" y="32" width="14" height="20" rx="5" fill="#fff"/>
+    <rect x="14" y="94" width="66" height="12" rx="6" fill="#fff"/>
+    <path d="M70 92 V98" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="108" cy="76" r="5" fill="#fff" opacity=".75"/>
+    <circle cx="100" cy="94" r="4" fill="#fff" opacity=".55"/>
+  </g>
+  <rect x="56" y="56" width="172" height="54" rx="27" fill="#0F766E"/>
+  <text x="142" y="91" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF" letter-spacing="1.5">FANALOZA</text>
+  <text x="58" y="170" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" fill="#0F766E" letter-spacing="2.5">PLOMERÍA · GASFITERÍA</text>
+  <text x="58" y="206" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="500" fill="#4F5A54">Ferretería general</text>
+  <text x="58" y="512" font-family="Consolas, 'Courier New', monospace" font-size="22" font-weight="700" fill="#333B36" letter-spacing="2">LT-PG-012</text>
+  <text x="58" y="542" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" fill="#6A746E">La Tuerca · Santiago de Chile</text>
+</svg>

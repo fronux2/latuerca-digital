@@ -1,0 +1,150 @@
+---
+import type {Category} from '../lib/types'
+import {categoryMeta} from '../lib/categories'
+import Icon from './Icon.astro'
+
+interface Props {
+  category: Category
+}
+
+const {category} = Astro.props
+const meta = categoryMeta(category.slug)
+const href = `/categorias/${category.slug}/`
+const count = category.productCount ?? 0
+---
+
+<a class="category-card" href={href} style={`--cat:${meta.color}`}>
+  <span class="cc-top">
+    <span class="cc-icon" aria-hidden="true">
+      <Icon name={meta.icon} size={25} strokeWidth={1.7} />
+    </span>
+    <span class="cc-count">{count} productos</span>
+  </span>
+  <span class="cc-title">{category.title}</span>
+  <span class="cc-desc">{category.description}</span>
+  <span class="cc-link">
+    Ver rubro
+    <Icon name="arrow-right" size={16} />
+  </span>
+</a>
+
+<style>
+  .category-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1rem 1rem 0.95rem;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease,
+      border-color 0.22s ease;
+  }
+
+  .category-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--cat);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .cc-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .cc-icon {
+    display: grid;
+    place-items: center;
+    width: 2.85rem;
+    height: 2.85rem;
+    border-radius: 11px;
+    background: var(--cat);
+    color: #fff;
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .category-card:hover .cc-icon {
+    transform: rotate(-6deg) scale(1.05);
+  }
+
+  .cc-count {
+    padding-top: 0.25rem;
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .cc-title {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.14rem;
+    font-weight: 700;
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .cc-desc {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .cc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 0.65rem;
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .cc-link :global(svg) {
+    transition: transform 0.18s ease;
+  }
+
+  .category-card:hover .cc-link {
+    color: var(--brand-dark);
+  }
+
+  .category-card:hover .cc-link :global(svg) {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 520px) {
+    .category-card {
+      padding: 0.8rem;
+    }
+
+    .cc-icon {
+      width: 2.4rem;
+      height: 2.4rem;
+    }
+
+    .cc-title {
+      font-size: 1rem;
+    }
+
+    .cc-desc {
+      font-size: 0.78rem;
+    }
+
+    .cc-count {
+      font-size: 0.72rem;
+    }
+  }
+</style>

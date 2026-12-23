@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Breadcrumbs from '../../components/Breadcrumbs.astro'
+import CategoryCard from '../../components/CategoryCard.astro'
+import ProductCard from '../../components/ProductCard.astro'
+import Icon from '../../components/Icon.astro'
+import {getCategories, getCategory, getCategorySlugs} from '../../lib/sanity'
+import {categoryMeta} from '../../lib/categories'
+import {SITE_URL} from '../../lib/format'
+
+export async function getStaticPaths() {
+  const slugs = await getCategorySlugs()
+  return slugs
+    .filter((entry) => Boolean(entry.slug))
+    .map((entry) => ({params: {slug: entry.slug}}))
+}
+
+const {slug} = Astro.params
+if (!slug) throw new Error('Falta el slug de la categoría.')
+
+const [category, categories] = await Promise.all([getCategory(slug), getCategories()])
+
+if (!category) {
+  return new Response(null, {status: 404})
+}
+
+const meta = categoryMeta(category.slug)
+const count = category.products.length
+const otherCategories = categories.filter((entry) => entry.slug !== category.slug)
+const site = Astro.site ?? new URL(SITE_URL)
+const pageUrl = new URL(`/categorias/${category.slug}/`, site).href
+const homeUrl = new URL('/', site).href
+const categoriesUrl = new URL('/categorias/', site).href
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {'@type': 'ListItem', position: 1, name: 'Inicio', item: homeUrl},
+      {'@type': 'ListItem', position: 2, name: 'Rubros', item: categoriesUrl},
+      {'@type': 'ListItem', position: 3, name: category.title, item: pageUrl},
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${category.title} — La Tuerca`,
+    description: category.description,
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: count,
+      itemListElement: category.products.map((product, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: product.name,
+        url: new URL(`/producto/${product.slug}/`, site).href,
+      })),
+    },
+  },
+]
+---
+
+<BaseLayout
+  title={`${category.title} · ${count} productos | La Tuerca`}
+  description={`${category.title} en La Tuerca: ${category.description} ${count} productos con precios en pesos chilenos.`}
+  jsonLd={jsonLd}
+>
+  <section class="cat-hero" style={`--cat:${meta.color}`}>
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          {label: 'Inicio', href: '/'},
+          {label: 'Rubros', href: '/categorias/'},
+          {label: category.title},
+        ]}
+      />
+      <div class="cat-hero-grid">
+        <div>
+          <h1 class="page-hero-title">{category.title}</h1>
+          <p class="page-hero-lead">{category.description}</p>
+          <div class="cat-hero-actions">
+            <a class="btn btn-primary" href="#productos">Ver los {count} productos</a>
+            <a class="btn btn-outline" href="/catalogo/">
+              Buscar en todo el catálogo
+              <Icon name="arrow-right" size={17} />
+            </a>
+          </div>
+        </div>
+        <div class="cat-hero-art" aria-hidden="true">
+          <span class="cat-hero-icon">
+            <Icon name={meta.icon} size={78} strokeWidth={1.15} />
+          </span>
+          <span class="cat-hero-num">{String(count).padStart(2, '0')}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="productos" aria-labelledby="cat-products-title">
+    <div class="container">
+      <div class="list-head">
+        <div>
+          <h2 id="cat-products-title">{category.title}</h2>
+          <p>{count} productos disponibles en este rubro. Precios en pesos chilenos.</p>
+        </div>
+        <a class="link-arrow" href="/catalogo/">
+          Catálogo completo
+          <Icon name="arrow-right" size={17} />
+        </a>
+      </div>
+
+      <div class="product-grid">
+        {
+          category.products.map((product, index) => (
+            <ProductCard product={product} eager={index < 4} showFeaturedBadge />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight band-soft band-bordered" aria-labelledby="other-cats-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 id="other-cats-title">Sigue explorando</h2>
+          <p>Otros rubros del catálogo de La Tuerca.</p>
+        </div>
+        <a class="link-arrow" href="/categorias/">
+          Ver todos los rubros
+          <Icon name="arrow-right" size={17} />
+        </a>
+      </div>
+      <div class="category-grid">
+        {otherCategories.map((entry) => <CategoryCard category={entry} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cat-hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1.5px solid var(--ink);
+    padding-block: clamp(1.6rem, 3.6vw, 2.6rem);
+    background:
+      linear-gradient(115deg, color-mix(in srgb, var(--cat) 16%, var(--paper-2)) 0%, var(--paper-2) 58%);
+  }
+
+  .cat-hero::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 8px;
+    background-color: var(--cat);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8' viewBox='0 0 20 8'%3E%3Cpath d='M0 8 8 0h10L10 8z' fill='%23181b19'/%3E%3C/svg%3E");
+    background-size: 20px 8px;
+    opacity: 0.9;
+  }
+
+  .cat-hero :global(.breadcrumbs--ink) {
+    color: var(--ink-2);
+  }
+
+  .cat-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem 2rem;
+  }
+
+  .cat-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.5rem;
+  }
+
+  .cat-hero-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(9rem, 17vw, 13.5rem);
+    aspect-ratio: 1;
+    border: 1.5px solid var(--ink);
+    border-radius: 26px;
+    background: var(--cat);
+    color: #fffdf8;
+    box-shadow: 0 22px 36px -26px rgba(28, 25, 23, 0.7);
+    transform: rotate(3deg);
+  }
+
+  .cat-hero-icon {
+    display: grid;
+    place-items: center;
+    transform: rotate(-3deg);
+  }
+
+  .cat-hero-num {
+    position: absolute;
+    right: -0.75rem;
+    bottom: -0.85rem;
+    padding: 0.35rem 0.6rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    background: var(--sun);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1;
+    transform: rotate(-3deg);
+  }
+
+  .list-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .list-head h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .list-head p {
+    margin-top: 0.45rem;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+
+  .band-soft {
+    background: var(--paper-2);
+  }
+
+  .band-bordered {
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 760px) {
+    .cat-hero-art {
+      display: none;
+    }
+  }
+</style>

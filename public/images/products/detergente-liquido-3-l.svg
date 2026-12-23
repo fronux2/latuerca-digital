@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Detergente líquido (3 L) — La Tuerca">
+  <defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="2.2" fill="#0E7490" opacity=".18"/>
+    </pattern>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0 H0 V60" fill="none" stroke="#181B19" stroke-opacity=".05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="#F0F2EE"/>
+  <rect width="800" height="600" fill="url(#grid)"/>
+  <rect x="0" y="0" width="330" height="600" fill="url(#dots)"/>
+  <path d="M-40 548 L840 368" stroke="#0E7490" stroke-opacity=".1" stroke-width="52"/>
+  <rect x="372" y="64" width="372" height="472" rx="52" fill="#0E7490"/>
+  <circle cx="558" cy="300" r="168" fill="#fff" opacity=".08"/>
+  <circle cx="558" cy="300" r="168" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="4 10"/>
+  <g transform="translate(438 180) scale(2)">
+    <rect x="38" y="38" width="38" height="68" rx="12" fill="#fff"/>
+    <rect x="48" y="20" width="20" height="20" rx="5" fill="#fff"/>
+    <rect x="52" y="10" width="24" height="9" rx="4" fill="#fff"/>
+    <path d="M86 26 L104 16 M88 42 H108 M86 58 L104 68" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <rect x="46" y="58" width="22" height="26" rx="6" fill="#0E7490" opacity=".25"/>
+    <rect x="50" y="66" width="14" height="3" rx="1.5" fill="#fff"/>
+    <rect x="50" y="73" width="14" height="3" rx="1.5" fill="#fff"/>
+  </g>
+  <rect x="56" y="56" width="188" height="54" rx="27" fill="#0E7490"/>
+  <text x="150" y="91" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF" letter-spacing="1.5">LA TUERCA</text>
+  <text x="58" y="170" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" fill="#0E7490" letter-spacing="2.5">ASEO · QUÍMICOS</text>
+  <text x="58" y="206" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="500" fill="#4F5A54">Ferretería general</text>
+  <text x="58" y="512" font-family="Consolas, 'Courier New', monospace" font-size="22" font-weight="700" fill="#333B36" letter-spacing="2">LT-AQ-002</text>
+  <text x="58" y="542" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" fill="#6A746E">La Tuerca · Santiago de Chile</text>
+</svg>

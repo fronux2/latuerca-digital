@@ -1,0 +1,96 @@
+---
+interface Crumb {
+  label: string
+  href?: string
+}
+
+interface Props {
+  items: Crumb[]
+  tone?: 'ink' | 'light'
+}
+
+const {items, tone = 'ink'} = Astro.props
+---
+
+<nav class:list={['breadcrumbs', `breadcrumbs--${tone}`]} aria-label="Miga de pan">
+  <ol>
+    {
+      items.map((item, index) => {
+        const isLast = index === items.length - 1
+        return (
+          <li>
+            {item.href && !isLast ? (
+              <a href={item.href}>{item.label}</a>
+            ) : (
+              <span aria-current={isLast ? 'page' : undefined}>{item.label}</span>
+            )}
+            {!isLast && (
+              <span class="bc-sep" aria-hidden="true">
+                /
+              </span>
+            )}
+          </li>
+        )
+      })
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs {
+    margin-bottom: 1.15rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.15rem;
+  }
+
+  .breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .breadcrumbs--ink {
+    color: var(--muted);
+  }
+
+  .breadcrumbs--light {
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .breadcrumbs a {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: color 0.18s ease, text-decoration-color 0.18s ease;
+  }
+
+  .breadcrumbs--ink a:hover {
+    color: var(--brand-dark);
+    text-decoration-color: currentColor;
+  }
+
+  .breadcrumbs--light a:hover {
+    color: #fff;
+    text-decoration-color: currentColor;
+  }
+
+  .breadcrumbs--ink [aria-current='page'] {
+    color: var(--ink-2);
+  }
+
+  .breadcrumbs--light [aria-current='page'] {
+    color: #fff;
+  }
+
+  .bc-sep {
+    opacity: 0.55;
+  }
+</style>
