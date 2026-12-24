@@ -14,10 +14,17 @@ interface Props {
   product: Product
   eager?: boolean
   hideCategory?: boolean
+  transitionName?: string
   [key: string]: unknown
 }
 
-const {product, eager = false, hideCategory = false, ...rest} = Astro.props
+const {
+  product,
+  eager = false,
+  hideCategory = false,
+  transitionName,
+  ...rest
+} = Astro.props
 const meta = categoryMeta(product.category.slug)
 const discount = discountPercent(product.price, product.previousPrice)
 const availability = availabilityInfo(product.availability)
@@ -36,6 +43,7 @@ const imageAlt = product.mainImage?.alt || `${product.name} de ${product.brand.t
         height="600"
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
+        style={transitionName ? `view-transition-name: ${transitionName}` : undefined}
       />
     </a>
     {

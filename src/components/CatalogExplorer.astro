@@ -145,6 +145,7 @@ const clean = (value: string) =>
           product={product}
           eager={index < 4}
           data-product={product.slug}
+          transitionName={`product-media-${product.slug}`}
           data-index={index}
           data-name={product.name}
           data-price={product.price}
@@ -185,9 +186,30 @@ const clean = (value: string) =>
 </div>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-catalog-explorer]')
+  let activeCleanup: (() => void) | undefined
 
-  if (root) {
+  const initCatalog = () => {
+    activeCleanup?.()
+    const root = document.querySelector<HTMLElement>('[data-catalog-explorer]')
+    if (!root) {
+      activeCleanup = undefined
+      return
+    }
+
+    const controller = new AbortController()
+    const {signal} = controller
+    let searchHistoryTimer: number | undefined
+
+    const cleanup = () => {
+      if (searchHistoryTimer !== undefined) {
+        window.clearTimeout(searchHistoryTimer)
+        searchHistoryTimer = undefined
+      }
+      controller.abort()
+    }
+    activeCleanup = cleanup
+    document.addEventListener('astro:before-swap', cleanup, {once: true})
+
     const PAGE_SIZE = 24
     const grid = root.querySelector<HTMLElement>('[data-catalog-grid]')!
     const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-product]'))
@@ -262,15 +284,12 @@ const clean = (value: string) =>
     const currentUrl = () =>
       `${window.location.pathname}${window.location.search}${window.location.hash}`
 
-    const syncUrl = (mode: 'push' | 'replace' | 'none' = 'push') => {
+    const syncUrl = (mode: 'replace' | 'none' = 'replace') => {
       if (mode === 'none') return
       const nextUrl = buildUrl()
-      if (mode === 'replace') {
-        window.history.replaceState(null, '', nextUrl)
-        return
-      }
       if (nextUrl === currentUrl()) return
-      window.history.pushState(null, '', nextUrl)
+      // Preserve the router's history state so client-side navigations stay in sync.
+      window.history.replaceState(window.history.state, '', nextUrl)
     }
 
     const syncNav = () => {
@@ -287,7 +306,7 @@ const clean = (value: string) =>
       }
     }
 
-    const apply = (historyMode: 'push' | 'replace' | 'none' = 'none') => {
+    const apply = (historyMode: 'replace' | 'none' = 'none') => {
       const tokens = normalize(state.q)
         .split(/\s+/)
         .filter(Boolean)
@@ -372,8 +391,6 @@ const clean = (value: string) =>
       syncUrl(historyMode)
     }
 
-    let searchHistoryTimer: number | undefined
-
     const cancelQueuedHistory = () => {
       if (searchHistoryTimer !== undefined) {
         window.clearTimeout(searchHistoryTimer)
@@ -381,11 +398,11 @@ const clean = (value: string) =>
       }
     }
 
-    const queueHistoryPush = () => {
+    const queueHistoryUpdate = () => {
       cancelQueuedHistory()
       searchHistoryTimer = window.setTimeout(() => {
         searchHistoryTimer = undefined
-        syncUrl('push')
+        syncUrl('replace')
       }, 400)
     }
 
@@ -394,7 +411,7 @@ const clean = (value: string) =>
       state.q = ''
       state.limit = PAGE_SIZE
       searchInput.value = ''
-      apply('push')
+      apply('replace')
       searchInput.focus()
     }
 
@@ -405,7 +422,7 @@ const clean = (value: string) =>
       state.offer = false
       state.limit = PAGE_SIZE
       searchInput.value = ''
-      apply('push')
+      apply('replace')
       searchInput.focus()
     }
 
@@ -413,7 +430,7 @@ const clean = (value: string) =>
       state.q = searchInput.value.trim()
       state.limit = PAGE_SIZE
       apply('none')
-      queueHistoryPush()
+      queueHistoryUpdate()
     })
 
     searchInput.addEventListener('keydown', (event) => {
@@ -429,7 +446,7 @@ const clean = (value: string) =>
       cancelQueuedHistory()
       state.sort = sortSelect.value
       state.limit = PAGE_SIZE
-      apply('push')
+      apply('replace')
     })
 
     categoryChips.forEach((chip) => {
@@ -437,7 +454,7 @@ const clean = (value: string) =>
         cancelQueuedHistory()
         state.category = chip.dataset.categoryValue ?? 'todas'
         state.limit = PAGE_SIZE
-        apply('push')
+        apply('replace')
       })
     })
 
@@ -445,14 +462,14 @@ const clean = (value: string) =>
       cancelQueuedHistory()
       state.category = categorySelect.value
       state.limit = PAGE_SIZE
-      apply('push')
+      apply('replace')
     })
 
     offerToggle.addEventListener('click', () => {
       cancelQueuedHistory()
       state.offer = !state.offer
       state.limit = PAGE_SIZE
-      apply('push')
+      apply('replace')
     })
 
     clearFiltersBtn.addEventListener('click', clearFilters)
@@ -470,25 +487,23 @@ const clean = (value: string) =>
       searchInput.focus({preventScroll: true})
     })
 
-    document.addEventListener('keydown', (event) => {
-      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
-      const target = event.target as HTMLElement | null
-      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
-      event.preventDefault()
-      searchInput.focus()
-    })
-
-    window.addEventListener('popstate', () => {
-      cancelQueuedHistory()
-      Object.assign(state, parseStateFromUrl())
-      state.limit = PAGE_SIZE
-      searchInput.value = state.q
-      apply('none')
-    })
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
+        const target = event.target as HTMLElement | null
+        if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+        event.preventDefault()
+        searchInput.focus()
+      },
+      {signal},
+    )
 
     searchInput.value = state.q
     apply('none')
   }
+
+  document.addEventListener('astro:page-load', initCatalog)
 </script>
 
 <style>

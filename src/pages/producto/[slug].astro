@@ -134,6 +134,7 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
               height="600"
               loading="eager"
               fetchpriority="high"
+              style={`view-transition-name: product-media-${product.slug}`}
             />
             <div class="media-badges">
               {
@@ -329,7 +330,9 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
             </a>
           </div>
           <div class="product-grid">
-            {product.related.slice(0, 4).map((item) => <ProductCard product={item} />)}
+            {product.related.slice(0, 4).map((item) => (
+              <ProductCard product={item} transitionName={`product-media-${item.slug}`} />
+            ))}
           </div>
         </div>
       </section>
