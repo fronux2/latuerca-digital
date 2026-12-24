@@ -168,9 +168,11 @@ const waHref = whatsappHref(
     outline-offset: 2px;
   }
 
-  .header-search-icon {
+  .header-search :global(.header-search-icon) {
     position: absolute;
-    left: 0.85rem;
+    top: 50%;
+    left: 1rem;
+    transform: translateY(-50%);
     color: var(--muted);
     pointer-events: none;
   }
@@ -178,7 +180,7 @@ const waHref = whatsappHref(
   .header-search input {
     width: 100%;
     min-width: 0;
-    padding: 0.72rem 3.25rem 0.72rem 2.55rem;
+    padding: 0.72rem 3.25rem 0.72rem 2.85rem;
     border: 0;
     border-radius: 9px;
     background: transparent;

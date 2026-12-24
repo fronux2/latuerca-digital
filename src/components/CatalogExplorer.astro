@@ -519,9 +519,11 @@ const clean = (value: string) =>
     min-width: 0;
   }
 
-  .catalog-search-icon {
+  .catalog-search :global(.catalog-search-icon) {
     position: absolute;
-    left: 0.9rem;
+    top: 50%;
+    left: 1rem;
+    transform: translateY(-50%);
     color: var(--muted);
     pointer-events: none;
   }
@@ -529,7 +531,7 @@ const clean = (value: string) =>
   .catalog-search input {
     width: 100%;
     min-height: 2.9rem;
-    padding: 0.7rem 3.35rem 0.7rem 2.65rem;
+    padding: 0.7rem 3.35rem 0.7rem 2.85rem;
     border: 1.5px solid var(--ink);
     border-radius: 10px;
     background: var(--paper);
