@@ -29,24 +29,18 @@ const jsonLd = {
   description={`Explora los ${products.length} productos de La Tuerca: herramientas manuales y eléctricas, tornillería, plomería, electricidad, pinturas, construcción, jardín, seguridad y aseo. Precios en pesos chilenos.`}
   jsonLd={jsonLd}
 >
-  <section class="page-hero">
+  <section class="page-hero catalog-hero">
     <div class="container">
       <Breadcrumbs items={[{label: 'Inicio', href: '/'}, {label: 'Catálogo completo'}]} />
       <h1 class="page-hero-title">Encuentra la pieza exacta para tu proyecto.</h1>
       <p class="page-hero-lead">
-        {products.length} productos de ferretería organizados en {categories.length} rubros y {totalBrands} marcas.
-        Busca por nombre, marca o SKU, filtra por rubro o revisa solo las ofertas activas.
+        {products.length} productos y {totalBrands} marcas en {categories.length} rubros. Busca por
+        nombre, marca o SKU, filtra por rubro o revisa solo las ofertas activas.
       </p>
-      <ul class="catalog-facts">
-        <li><strong>{products.length}</strong> productos</li>
-        <li><strong>{categories.length}</strong> rubros</li>
-        <li><strong>{totalBrands}</strong> marcas</li>
-        <li>Precios en <strong>CLP</strong></li>
-      </ul>
     </div>
   </section>
 
-  <section class="section-tight">
+  <section class="section-tight catalog-explorer-section">
     <div class="container">
       <CatalogExplorer products={products} categories={categories} whatsapp={settings.whatsapp} />
     </div>
@@ -54,22 +48,24 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
-  .catalog-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.75rem;
-    margin-top: 1.35rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.86rem;
-    line-height: 1.4;
+  .catalog-hero {
+    padding-block: clamp(1rem, 2.2vw, 1.6rem);
   }
 
-  .catalog-facts strong {
-    color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    font-weight: 600;
+  .catalog-hero .page-hero-title {
+    max-width: 24ch;
+    font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+  }
+
+  .catalog-hero .page-hero-lead {
+    max-width: 62ch;
+    margin-top: 0.7rem;
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+
+  .catalog-explorer-section {
+    padding-top: clamp(1.25rem, 2.5vw, 2rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
   }
 </style>

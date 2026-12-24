@@ -5,9 +5,10 @@ import Icon from './Icon.astro'
 
 interface Props {
   category: Category
+  compact?: boolean
 }
 
-const {category} = Astro.props
+const {category, compact = false} = Astro.props
 const meta = categoryMeta(category.slug)
 const href = `/categorias/${category.slug}/`
 const count = category.productCount ?? 0
@@ -21,7 +22,7 @@ const count = category.productCount ?? 0
     <span class="cc-count">{count} productos</span>
   </span>
   <span class="cc-title">{category.title}</span>
-  <span class="cc-desc">{category.description}</span>
+  {!compact && <span class="cc-desc">{category.description}</span>}
   <span class="cc-link">
     Ver rubro
     <Icon name="arrow-right" size={16} />
@@ -75,7 +76,7 @@ const count = category.productCount ?? 0
   .cc-count {
     padding-top: 0.25rem;
     color: var(--muted);
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
@@ -92,13 +93,9 @@ const count = category.productCount ?? 0
   }
 
   .cc-desc {
-    display: -webkit-box;
-    overflow: hidden;
     color: var(--muted);
     font-size: 0.84rem;
     line-height: 1.45;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
   }
 
   .cc-link {
@@ -140,11 +137,11 @@ const count = category.productCount ?? 0
     }
 
     .cc-desc {
-      font-size: 0.78rem;
+      font-size: 0.82rem;
     }
 
     .cc-count {
-      font-size: 0.72rem;
+      font-size: 0.78rem;
     }
   }
 </style>

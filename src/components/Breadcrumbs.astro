@@ -66,10 +66,23 @@ const {items, tone = 'ink'} = Astro.props
   }
 
   .breadcrumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
     text-decoration: underline;
     text-decoration-color: transparent;
     text-underline-offset: 3px;
     transition: color 0.18s ease, text-decoration-color 0.18s ease;
+  }
+
+  @media (max-width: 760px) {
+    .breadcrumbs {
+      margin-bottom: 0.75rem;
+    }
+
+    .breadcrumbs a {
+      min-height: 2.75rem;
+    }
   }
 
   .breadcrumbs--ink a:hover {

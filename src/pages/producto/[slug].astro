@@ -136,8 +136,13 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
               fetchpriority="high"
             />
             <div class="media-badges">
-              {discount && <span class="badge badge-sale">Oferta −{discount}%</span>}
-              {product.featured && <span class="badge badge-featured">Destacado</span>}
+              {
+                discount ? (
+                  <span class="badge badge-sale">Oferta −{discount}%</span>
+                ) : (
+                  product.featured && <span class="badge badge-featured">Destacado</span>
+                )
+              }
             </div>
           </div>
           <p class="media-caption">
@@ -199,7 +204,7 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
               rel="noopener noreferrer"
             >
               <Icon name="whatsapp" size={20} />
-              Consultar por WhatsApp
+              Escribir por WhatsApp
             </a>
             <a class="btn btn-outline btn-lg" href={telHref}>
               <Icon name="phone" size={18} />
@@ -208,12 +213,33 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
           </div>
           <p class="actions-note">
             <Icon name="check" size={15} strokeWidth={2.2} />
-            Menciona el SKU <strong>{product.sku}</strong> para que te atendamos más rápido.
+            <span>
+              Menciona el SKU <strong>{product.sku}</strong> para que te atendamos más rápido.
+            </span>
           </p>
         </div>
       </div>
     </div>
   </section>
+
+  <div class="mobile-quote-bar">
+    <div class="mobile-quote-info">
+      <span class="mobile-quote-price">{formatCLP(product.price)}</span>
+      <span class="mobile-quote-meta">
+        {formatUnit(product.unit)} · {availability.label}
+      </span>
+    </div>
+    <a
+      class="btn btn-accent mobile-quote-cta"
+      href={waHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Escribir por WhatsApp por ${product.name}`}
+    >
+      <Icon name="whatsapp" size={18} />
+      Escribir por WhatsApp
+    </a>
+  </div>
 
   <section class="perks-band" aria-label="Beneficios de compra">
     <div class="container perks-grid">
@@ -221,7 +247,7 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
         <span class="perk-icon"><Icon name="store" size={21} /></span>
         <div>
           <h2>Retiro en tienda</h2>
-          <p>En 2 horas hábiles en Av. Los Pajaritos 1234, Maipú.</p>
+          <p>En 2 horas hábiles en {settings.address}.</p>
         </div>
       </div>
       <div class="perk">
@@ -257,7 +283,7 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
       </div>
 
       <aside class="spec-card" aria-labelledby="spec-title">
-        <h2 id="spec-title">Ficha técnica</h2>
+        <h2 id="spec-title">Datos del producto</h2>
         <dl class="spec-list">
           <div>
             <dt>Código SKU</dt>
@@ -284,10 +310,6 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
             <dd class="spec-mono">{formatCLP(product.price)} {formatUnit(product.unit)}</dd>
           </div>
         </dl>
-        <a class="btn btn-primary spec-cta" href={waHref} target="_blank" rel="noopener noreferrer">
-          <Icon name="whatsapp" size={18} />
-          Consultar disponibilidad
-        </a>
       </aside>
     </div>
   </section>
@@ -452,7 +474,7 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
   .meta-label {
     color: var(--muted);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.78rem;
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -465,7 +487,7 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
 
   .meta-value--mono {
     font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
   }
 
   .price-box {
@@ -560,17 +582,18 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
   }
 
   .actions-note {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
     margin-top: 0.75rem;
     color: var(--muted);
-    font-size: 0.82rem;
-    line-height: 1.4;
+    font-size: 0.84rem;
+    line-height: 1.45;
   }
 
   .actions-note :global(svg) {
     flex-shrink: 0;
+    margin-top: 0.18rem;
     color: var(--stock);
   }
 
@@ -720,6 +743,10 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
     border-top: 1px solid var(--line);
   }
 
+  .mobile-quote-bar {
+    display: none;
+  }
+
   @media (max-width: 900px) {
     .product-hero-grid {
       grid-template-columns: 1fr;
@@ -738,12 +765,140 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
     .spec-card {
       max-width: 34rem;
     }
+
+    :global(body) {
+      padding-bottom: 5rem;
+    }
+
+    .mobile-quote-bar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem var(--gutter);
+      padding-bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+      border-top: 1.5px solid var(--ink);
+      background: var(--surface);
+      box-shadow: 0 -10px 24px -18px rgba(28, 25, 23, 0.55);
+    }
+
+    .mobile-quote-info {
+      display: grid;
+      gap: 0.1rem;
+      min-width: 0;
+    }
+
+    .mobile-quote-price {
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mobile-quote-meta {
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      line-height: 1.25;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mobile-quote-cta {
+      flex-shrink: 0;
+      min-height: 2.75rem;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.88rem;
+    }
   }
 
   @media (max-width: 760px) {
     .perks-grid {
       grid-template-columns: 1fr;
       gap: 0.85rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .product-hero {
+      padding-top: 0.35rem;
+      padding-bottom: 1.75rem;
+    }
+
+    .product-media {
+      max-width: 100%;
+    }
+
+    .media-frame img {
+      aspect-ratio: 16 / 10;
+      max-height: 14rem;
+    }
+
+    .media-caption {
+      display: none;
+    }
+
+    .product-category {
+      min-height: 2.75rem;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.78rem;
+    }
+
+    .spec-list dd a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+
+    .product-title {
+      margin-top: 0.65rem;
+      font-size: clamp(1.7rem, 8vw, 2.15rem);
+      line-height: 1.02;
+    }
+
+    .product-short {
+      display: -webkit-box;
+      overflow: hidden;
+      margin-top: 0.55rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+
+    .product-meta {
+      gap: 0.4rem 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .product-meta li {
+      padding: 0.3rem 0.55rem;
+    }
+
+    .price-box {
+      margin-top: 0.9rem;
+      padding: 0.95rem 1rem;
+    }
+
+    .price-now {
+      font-size: 2rem;
+    }
+
+    .product-actions {
+      margin-top: 0.85rem;
+    }
+
+    .product-actions .btn {
+      min-height: 2.9rem;
     }
   }
 </style>

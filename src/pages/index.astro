@@ -24,6 +24,11 @@ const [settings, categories, featured, offers] = await Promise.all([
   getOfferProducts(),
 ])
 
+const totalProducts = categories.reduce(
+  (sum, category) => sum + (category.productCount ?? 0),
+  0,
+)
+
 const heroProduct = featured.find((product) => product.previousPrice) ?? featured[0] ?? offers[0]
 const heroDiscount = heroProduct
   ? discountPercent(heroProduct.price, heroProduct.previousPrice)
@@ -64,8 +69,8 @@ const pageTitle = `${settings.storeName} · Ferretería en Maipú, Santiago`
         </div>
 
         <ul class="hero-facts hero-enter" style="--i:3">
-          <li><Icon name="check" size={16} strokeWidth={2.2} /> 200 productos en catálogo</li>
-          <li><Icon name="check" size={16} strokeWidth={2.2} /> Retiro en tienda en 2 horas</li>
+          <li><Icon name="check" size={16} strokeWidth={2.2} /> {totalProducts} productos en catálogo</li>
+          <li><Icon name="check" size={16} strokeWidth={2.2} /> Retiro en tienda en 2 horas hábiles</li>
           <li><Icon name="check" size={16} strokeWidth={2.2} /> Despacho en Región Metropolitana</li>
           <li><Icon name="check" size={16} strokeWidth={2.2} /> Atención por WhatsApp</li>
         </ul>
@@ -123,23 +128,81 @@ const pageTitle = `${settings.storeName} · Ferretería en Maipú, Santiago`
     </div>
   </section>
 
+  <section class="section-tight how-section" id="como-comprar" aria-labelledby="como-comprar-title">
+    <div class="container how-grid">
+      <div class="how-copy">
+        <h2 id="como-comprar-title">Pedir es simple.</h2>
+        <p class="how-lead">
+          Elige tus productos, confirma disponibilidad con la tienda y coordina retiro o despacho.
+          La atención es directa por WhatsApp o teléfono.
+        </p>
+        <div class="how-actions">
+          <a class="btn btn-accent btn-lg" href={waHref} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={20} />
+            Escribir por WhatsApp
+          </a>
+          <a class="btn btn-outline btn-lg" href={telHref}>
+            <Icon name="phone" size={18} />
+            {settings.phone}
+          </a>
+        </div>
+        <p class="how-note">
+          <Icon name="clock" size={16} />
+          {settings.hours}
+        </p>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <span class="step-num" aria-hidden="true">1</span>
+          <div>
+            <h3>Elige y consulta</h3>
+            <p>
+              Busca por rubro o nombre en el catálogo. Cada ficha muestra precio, unidad de venta y
+              disponibilidad.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num" aria-hidden="true">2</span>
+          <div>
+            <h3>Confirma con la tienda</h3>
+            <p>
+              Escríbenos por WhatsApp o llama con el nombre o SKU del producto. Te confirmamos stock
+              y total a pagar.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num" aria-hidden="true">3</span>
+          <div>
+            <h3>Retira o recibe</h3>
+            <p>
+              Retira en tienda en 2 horas hábiles o recibe por despacho en la Región Metropolitana.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
   <section class="section" id="categorias" aria-labelledby="categorias-title">
     <div class="container">
       <div class="section-head">
         <div>
           <h2 id="categorias-title">Elige por rubro</h2>
           <p>
-            Diez categorías para encontrar rápido lo que necesitas, desde un tornillo suelto hasta
-            la terminación completa de tu proyecto.
+            Seis rubros para empezar a buscar, desde un tornillo suelto hasta la terminación
+            completa de tu proyecto.
           </p>
         </div>
-        <a class="link-arrow" href="/catalogo/">
-          Ver todo el catálogo
+        <a class="link-arrow" href="/categorias/">
+          Ver los {categories.length} rubros
           <Icon name="arrow-right" size={17} />
         </a>
       </div>
-      <div class="category-grid">
-        {categories.map((category) => <CategoryCard category={category} />)}
+      <div class="category-grid category-grid--home">
+        {categories.slice(0, 6).map((category) => <CategoryCard category={category} compact />)}
       </div>
     </div>
   </section>
@@ -184,64 +247,6 @@ const pageTitle = `${settings.storeName} · Ferretería en Maipú, Santiago`
       <div class="product-grid">
         {offerProducts.map((product) => <ProductCard product={product} />)}
       </div>
-    </div>
-  </section>
-
-  <section class="section" id="como-comprar" aria-labelledby="como-comprar-title">
-    <div class="container how-grid">
-      <div class="how-copy">
-        <h2 id="como-comprar-title">Pedir es simple.</h2>
-        <p class="how-lead">
-          Elige tus productos, confirma disponibilidad con la tienda y coordina retiro o despacho.
-          La atención es directa por WhatsApp o teléfono.
-        </p>
-        <div class="how-actions">
-          <a class="btn btn-accent btn-lg" href={waHref} target="_blank" rel="noopener noreferrer">
-            <Icon name="whatsapp" size={20} />
-            Cotizar por WhatsApp
-          </a>
-          <a class="btn btn-outline btn-lg" href={telHref}>
-            <Icon name="phone" size={18} />
-            {settings.phone}
-          </a>
-        </div>
-        <p class="how-note">
-          <Icon name="clock" size={16} />
-          {settings.hours}
-        </p>
-      </div>
-
-      <ol class="steps">
-        <li>
-          <span class="step-num" aria-hidden="true">1</span>
-          <div>
-            <h3>Elige y consulta</h3>
-            <p>
-              Busca por rubro o nombre en el catálogo. Cada ficha muestra precio, unidad de venta y
-              disponibilidad.
-            </p>
-          </div>
-        </li>
-        <li>
-          <span class="step-num" aria-hidden="true">2</span>
-          <div>
-            <h3>Confirma con la tienda</h3>
-            <p>
-              Escríbenos por WhatsApp o llama con el nombre o SKU del producto. Te confirmamos stock
-              y total a pagar.
-            </p>
-          </div>
-        </li>
-        <li>
-          <span class="step-num" aria-hidden="true">3</span>
-          <div>
-            <h3>Retira o recibe</h3>
-            <p>
-              Retira en tienda en 2 horas hábiles o recibe por despacho en la Región Metropolitana.
-            </p>
-          </div>
-        </li>
-      </ol>
     </div>
   </section>
 
@@ -419,7 +424,7 @@ const pageTitle = `${settings.storeName} · Ferretería en Maipú, Santiago`
     background: var(--sun);
     color: var(--ink);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.02em;
     line-height: 1.15;
@@ -429,7 +434,7 @@ const pageTitle = `${settings.storeName} · Ferretería en Maipú, Santiago`
   .board-sku {
     color: rgba(246, 241, 232, 0.72);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     font-weight: 500;
     letter-spacing: 0.03em;
   }
@@ -482,7 +487,7 @@ const pageTitle = `${settings.storeName} · Ferretería en Maipú, Santiago`
   .tag-unit {
     flex-shrink: 0;
     padding-top: 0.15rem;
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -523,6 +528,7 @@ const pageTitle = `${settings.storeName} · Ferretería en Maipú, Santiago`
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
+    min-height: 2rem;
     padding-bottom: 0.1rem;
     border-bottom: 2px solid currentColor;
     font-size: 0.85rem;
@@ -536,6 +542,10 @@ const pageTitle = `${settings.storeName} · Ferretería en Maipú, Santiago`
 
   .tag-link:hover :global(svg) {
     transform: translate(2px, -2px);
+  }
+
+  .category-grid--home {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .band-soft {
@@ -715,9 +725,19 @@ const pageTitle = `${settings.storeName} · Ferretería en Maipú, Santiago`
     }
   }
 
+  @media (max-width: 700px) {
+    .category-grid--home {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   @media (max-width: 620px) {
     .hero-grid {
       padding-top: 2.25rem;
+    }
+
+    .tag-link {
+      min-height: 2.75rem;
     }
 
     .hero-actions {

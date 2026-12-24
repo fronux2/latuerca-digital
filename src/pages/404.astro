@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Icon from '../components/Icon.astro'
-import {getSiteSettings} from '../lib/sanity'
+import {getProducts, getSiteSettings} from '../lib/sanity'
 import {whatsappHref} from '../lib/format'
 
-const settings = await getSiteSettings()
+const [settings, products] = await Promise.all([getSiteSettings(), getProducts()])
+const total = products.length
 const waHref = whatsappHref(
   settings.whatsapp,
   'Hola La Tuerca, necesito ayuda para encontrar un producto.',
@@ -13,7 +14,7 @@ const waHref = whatsappHref(
 
 <BaseLayout
   title="Página no encontrada | La Tuerca"
-  description="No encontramos la página que buscas. Explora el catálogo de 200 productos de La Tuerca o escríbenos por WhatsApp."
+  description={`No encontramos la página que buscas. Explora el catálogo de ${total} productos de La Tuerca o escríbenos por WhatsApp.`}
   noindex
 >
   <section class="notfound">
@@ -22,7 +23,7 @@ const waHref = whatsappHref(
       <h1>Esta pieza no está en el catálogo.</h1>
       <p class="notfound-lead">
         La página que buscas no existe o cambió de dirección. Puedes volver al inicio, revisar los
-        200 productos del catálogo o escribirnos y te ayudamos a encontrarlo.
+        {total} productos del catálogo o escribirnos y te ayudamos a encontrarlo.
       </p>
       <div class="notfound-actions">
         <a class="btn btn-primary btn-lg" href="/catalogo/">
@@ -37,7 +38,7 @@ const waHref = whatsappHref(
           rel="noopener noreferrer"
         >
           <Icon name="whatsapp" size={18} />
-          WhatsApp
+          Escribir por WhatsApp
         </a>
       </div>
     </div>

@@ -13,11 +13,11 @@ import Icon from './Icon.astro'
 interface Props {
   product: Product
   eager?: boolean
-  showFeaturedBadge?: boolean
+  hideCategory?: boolean
   [key: string]: unknown
 }
 
-const {product, eager = false, showFeaturedBadge = false, ...rest} = Astro.props
+const {product, eager = false, hideCategory = false, ...rest} = Astro.props
 const meta = categoryMeta(product.category.slug)
 const discount = discountPercent(product.price, product.previousPrice)
 const availability = availabilityInfo(product.availability)
@@ -39,12 +39,9 @@ const imageAlt = product.mainImage?.alt || `${product.name} de ${product.brand.t
       />
     </a>
     {
-      (discount || (showFeaturedBadge && product.featured)) && (
+      discount && (
         <div class="pc-badges">
-          {discount && <span class="badge badge-sale">Oferta −{discount}%</span>}
-          {showFeaturedBadge && product.featured && (
-            <span class="badge badge-featured">Destacado</span>
-          )}
+          <span class="badge badge-sale">Oferta −{discount}%</span>
         </div>
       )
     }
@@ -53,7 +50,10 @@ const imageAlt = product.mainImage?.alt || `${product.name} de ${product.brand.t
   <div class="pc-body">
     <p class="pc-category">
       <span class="pc-dot" style={`--dot:${meta.color}`} aria-hidden="true"></span>
-      {product.category.title}
+      <span class="pc-taxonomy">
+        <span class="pc-brand">{product.brand.title}</span>
+        {!hideCategory && <span class="pc-cat">{product.category.title}</span>}
+      </span>
     </p>
     <h3 class="pc-title">
       <a href={href}>{product.name}</a>
@@ -75,8 +75,11 @@ const imageAlt = product.mainImage?.alt || `${product.name} de ${product.brand.t
 
     <div class="pc-foot">
       <span class="status" data-tone={availability.tone}>{availability.label}</span>
-      <span class="pc-arrow" aria-hidden="true">
-        <Icon name="arrow-up-right" size={17} />
+      <span class="pc-foot-meta">
+        <span class="pc-sku">{product.sku}</span>
+        <span class="pc-arrow" aria-hidden="true">
+          <Icon name="arrow-up-right" size={17} />
+        </span>
       </span>
     </div>
   </div>
@@ -154,21 +157,32 @@ const imageAlt = product.mainImage?.alt || `${product.name} de ${product.brand.t
 
   .pc-category {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.42rem;
     color: var(--muted);
-    font-size: 0.79rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.28;
   }
 
   .pc-dot {
     width: 0.46rem;
     height: 0.46rem;
     flex-shrink: 0;
+    margin-top: 0.34em;
     border-radius: 1px;
     background: var(--dot);
     transform: rotate(45deg);
+  }
+
+  .pc-taxonomy {
+    min-width: 0;
+  }
+
+  .pc-cat::before {
+    content: '·';
+    margin-inline: 0.3rem;
+    color: var(--muted);
   }
 
   .pc-title {
@@ -182,7 +196,7 @@ const imageAlt = product.mainImage?.alt || `${product.name} de ${product.brand.t
     letter-spacing: -0.015em;
     text-wrap: balance;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
   }
 
   .pc-title a {
@@ -246,6 +260,23 @@ const imageAlt = product.mainImage?.alt || `${product.name} de ${product.brand.t
     margin-top: 0.15rem;
   }
 
+  .pc-foot-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: auto;
+  }
+
+  .pc-sku {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
   .pc-arrow {
     display: grid;
     place-items: center;
@@ -275,12 +306,16 @@ const imageAlt = product.mainImage?.alt || `${product.name} de ${product.brand.t
     }
 
     .pc-badges :global(.badge) {
-      padding: 0.24rem 0.4rem;
-      font-size: 0.7rem;
+      padding: 0.26rem 0.45rem;
+      font-size: 0.78rem;
     }
 
     .pc-category {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
+    }
+
+    .pc-cat {
+      display: none;
     }
 
     .pc-title {
@@ -293,11 +328,15 @@ const imageAlt = product.mainImage?.alt || `${product.name} de ${product.brand.t
 
     .pc-unit,
     .pc-prev {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
+    }
+
+    .pc-sku {
+      font-size: 0.78rem;
     }
 
     .pc-foot :global(.status) {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
     }
 
     .pc-arrow {
