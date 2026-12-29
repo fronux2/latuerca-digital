@@ -644,15 +644,41 @@ button {
 }
 
 /* Transiciones de vista entre catálogo y ficha de producto */
+html[data-vt-running] .product-card .pc-media img[data-vt-active] {
+  transform: none;
+  transition: none;
+}
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-group(*) {
-    animation-duration: 340ms;
+  ::view-transition-group(root) {
+    animation-duration: 220ms;
     animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 200ms;
+  ::view-transition-old(root) {
+    animation-duration: 140ms;
     animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  ::view-transition-group(product-media) {
+    animation-duration: 440ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  ::view-transition-old(product-media),
+  ::view-transition-new(product-media) {
+    height: 100%;
+    object-fit: cover;
+    animation-duration: 160ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  ::view-transition-old(product-media) {
+    overflow: clip;
+    border-radius: var(--radius);
+  }
+  ::view-transition-new(product-media) {
+    overflow: clip;
+    border-radius: var(--radius-lg);
   }
 }
 

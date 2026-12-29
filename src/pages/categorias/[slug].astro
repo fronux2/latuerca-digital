@@ -122,12 +122,7 @@ const jsonLd = [
       <div class="product-grid">
         {
           category.products.map((product, index) => (
-            <ProductCard
-              product={product}
-              eager={index < 4}
-              hideCategory
-              transitionName={`product-media-${product.slug}`}
-            />
+            <ProductCard product={product} eager={index < 4} hideCategory />
           ))
         }
       </div>

@@ -145,7 +145,6 @@ const clean = (value: string) =>
           product={product}
           eager={index < 4}
           data-product={product.slug}
-          transitionName={`product-media-${product.slug}`}
           data-index={index}
           data-name={product.name}
           data-price={product.price}
@@ -186,6 +185,12 @@ const clean = (value: string) =>
 </div>
 
 <script>
+  import {
+    applyCatalogState,
+    CATALOG_PAGE_SIZE,
+    parseCatalogStateFromRoot,
+  } from '../scripts/catalog-state'
+
   let activeCleanup: (() => void) | undefined
 
   const initCatalog = () => {
@@ -210,9 +215,7 @@ const clean = (value: string) =>
     activeCleanup = cleanup
     document.addEventListener('astro:before-swap', cleanup, {once: true})
 
-    const PAGE_SIZE = 24
-    const grid = root.querySelector<HTMLElement>('[data-catalog-grid]')!
-    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-product]'))
+    const PAGE_SIZE = CATALOG_PAGE_SIZE
     const searchInput = root.querySelector<HTMLInputElement>('[data-catalog-search]')!
     const clearSearchBtn = root.querySelector<HTMLButtonElement>('[data-clear-search]')!
     const sortSelect = root.querySelector<HTMLSelectElement>('[data-catalog-sort]')!
@@ -221,55 +224,16 @@ const clean = (value: string) =>
     )
     const categorySelect = root.querySelector<HTMLSelectElement>('[data-category-select]')!
     const offerToggle = root.querySelector<HTMLButtonElement>('[data-catalog-offer]')!
-    const countEl = root.querySelector<HTMLElement>('[data-results-count]')!
     const toolbar = root.querySelector<HTMLElement>('[data-catalog-toolbar]')!
     const jumpToolbar = root.querySelector<HTMLAnchorElement>('[data-jump-toolbar]')!
     const clearFiltersBtn = root.querySelector<HTMLButtonElement>('[data-clear-filters]')!
     const clearFiltersEmptyBtn = root.querySelector<HTMLButtonElement>(
       '[data-clear-filters-empty]',
     )!
-    const emptyState = root.querySelector<HTMLElement>('[data-catalog-empty]')!
-    const moreWrap = root.querySelector<HTMLElement>('[data-catalog-more-wrap]')!
     const loadMoreBtn = root.querySelector<HTMLButtonElement>('[data-load-more]')!
     const moreHint = root.querySelector<HTMLElement>('[data-more-hint]')!
-    const navCatalog = document.querySelector<HTMLAnchorElement>(
-      '.site-header [data-nav="catalog"]',
-    )
-    const navOffers = document.querySelector<HTMLAnchorElement>('.site-header [data-nav="offers"]')
 
-    const total = cards.length
-    const normalize = (value: string) =>
-      value
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-
-    cards.forEach((card) => {
-      card.dataset.search = normalize(card.dataset.search ?? '')
-    })
-
-    const parseStateFromUrl = () => {
-      const params = new URLSearchParams(window.location.search)
-      const q = (params.get('q') ?? '').trim()
-      const paramCategory = params.get('categoria')
-      const category =
-        paramCategory && categoryChips.some((chip) => chip.dataset.categoryValue === paramCategory)
-          ? paramCategory
-          : 'todas'
-      const offer = params.get('oferta') === '1'
-      const paramSort = params.get('orden')
-      const sort =
-        paramSort &&
-        Array.from(sortSelect.options).some((option) => option.value === paramSort)
-          ? paramSort
-          : 'relevancia'
-      return {q, category, offer, sort}
-    }
-
-    const state = {
-      ...parseStateFromUrl(),
-      limit: PAGE_SIZE,
-    }
+    const state = parseCatalogStateFromRoot(root, window.location.search)
 
     const buildUrl = () => {
       const next = new URLSearchParams()
@@ -292,102 +256,8 @@ const clean = (value: string) =>
       window.history.replaceState(window.history.state, '', nextUrl)
     }
 
-    const syncNav = () => {
-      if (!navCatalog || !navOffers) return
-      const offersActive = state.offer
-      navOffers.classList.toggle('active', offersActive)
-      navCatalog.classList.toggle('active', !offersActive)
-      if (offersActive) {
-        navOffers.setAttribute('aria-current', 'page')
-        navCatalog.removeAttribute('aria-current')
-      } else {
-        navCatalog.setAttribute('aria-current', 'page')
-        navOffers.removeAttribute('aria-current')
-      }
-    }
-
     const apply = (historyMode: 'replace' | 'none' = 'none') => {
-      const tokens = normalize(state.q)
-        .split(/\s+/)
-        .filter(Boolean)
-      const matches: HTMLElement[] = []
-
-      cards.forEach((card) => {
-        const matchesQuery =
-          tokens.length === 0 ||
-          tokens.every((token) => (card.dataset.search ?? '').includes(token))
-        const matchesCategory =
-          state.category === 'todas' || card.dataset.category === state.category
-        const matchesOffer = !state.offer || card.dataset.offer === '1'
-        if (matchesQuery && matchesCategory && matchesOffer) matches.push(card)
-      })
-
-      const byName = (a: HTMLElement, b: HTMLElement) =>
-        (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '', 'es', {sensitivity: 'base'})
-
-      if (state.sort === 'precio-asc') {
-        matches.sort(
-          (a, b) => Number(a.dataset.price) - Number(b.dataset.price) || byName(a, b),
-        )
-      } else if (state.sort === 'precio-desc') {
-        matches.sort(
-          (a, b) => Number(b.dataset.price) - Number(a.dataset.price) || byName(a, b),
-        )
-      } else if (state.sort === 'nombre') {
-        matches.sort(byName)
-      } else {
-        matches.sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index))
-      }
-
-      const count = matches.length
-      const shown = Math.min(count, state.limit)
-      const hasFilters = Boolean(state.q) || state.category !== 'todas' || state.offer
-
-      cards.forEach((card) => {
-        card.hidden = true
-      })
-      matches.forEach((card) => grid.appendChild(card))
-      matches.slice(0, shown).forEach((card) => {
-        card.hidden = false
-      })
-
-      if (count === 0) {
-        countEl.textContent = 'Sin resultados'
-      } else if (!hasFilters && shown < total) {
-        countEl.textContent = `Mostrando ${shown} de ${total} productos`
-      } else if (!hasFilters && shown === total) {
-        countEl.textContent = `Mostrando los ${total} productos`
-      } else if (count === 1) {
-        countEl.textContent = `Mostrando 1 producto de ${total}`
-      } else if (shown < count) {
-        countEl.textContent = `Mostrando ${shown} de ${count} resultados`
-      } else {
-        countEl.textContent = `Mostrando ${count} de ${total} productos`
-      }
-
-      const remaining = count - shown
-      moreWrap.hidden = remaining <= 0
-      if (remaining > 0) {
-        const nextChunk = Math.min(PAGE_SIZE, remaining)
-        loadMoreBtn.textContent = `Ver ${nextChunk} productos más`
-        moreHint.textContent = `Mostrando ${shown} de ${count}. Quedan ${remaining} productos por ver.`
-      }
-
-      emptyState.hidden = count !== 0
-      clearFiltersBtn.hidden = !hasFilters
-      clearSearchBtn.hidden = !state.q
-      sortSelect.value = state.sort
-      categorySelect.value = state.category
-
-      categoryChips.forEach((chip) => {
-        chip.setAttribute(
-          'aria-pressed',
-          String(chip.dataset.categoryValue === state.category),
-        )
-      })
-      offerToggle.setAttribute('aria-pressed', String(state.offer))
-
-      syncNav()
+      applyCatalogState(root, state)
       syncUrl(historyMode)
     }
 

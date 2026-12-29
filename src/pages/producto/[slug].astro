@@ -52,6 +52,7 @@ const unitLong =
 const site = Astro.site ?? new URL('https://latuerca.cl')
 const pageUrl = new URL(`/producto/${product.slug}/`, site).href
 const imagePath = productImageSrc(product, 1200, 900)
+const detailImageSrc = productImageSrc(product, 1000, 750)
 const imageAbs = imagePath.startsWith('http') ? imagePath : new URL(imagePath, site).href
 const imageAlt = product.mainImage?.alt || `${product.name} de ${product.brand.title}`
 const waHref = productWhatsappMessage(product, settings.whatsapp)
@@ -128,13 +129,14 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
         <div class="product-media">
           <div class="media-frame">
             <img
-              src={productImageSrc(product, 1000, 750)}
+              src={detailImageSrc}
               alt={imageAlt}
               width="800"
               height="600"
               loading="eager"
               fetchpriority="high"
-              style={`view-transition-name: product-media-${product.slug}`}
+              data-product-media={product.slug}
+              data-product-media-src={detailImageSrc}
             />
             <div class="media-badges">
               {
@@ -331,7 +333,7 @@ const descriptionText = `${product.shortDescription} Precio ${formatCLP(product.
           </div>
           <div class="product-grid">
             {product.related.slice(0, 4).map((item) => (
-              <ProductCard product={item} transitionName={`product-media-${item.slug}`} />
+              <ProductCard product={item} />
             ))}
           </div>
         </div>
